@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>አገናኝ — የአስተዳዳሪ ቁጥጥር ገጽ (Admin)</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f3f6f4; color: #1a2e22; }
+    header { background: #0f5132; color: #fff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header a { color: #d1e7dd; text-decoration: none; font-size: 0.9rem; background: rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 6px; }
+    .container { max-width: 960px; margin: 20px auto; padding: 0 16px; }
+
+    #lockScreen { max-width: 400px; margin: 70px auto; background: #fff; padding: 28px 22px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); text-align: center; }
+    #lockScreen h2 { margin-top: 0; color: #0f5132; }
+    #lockScreen p { color: #555; font-size: 0.95rem; }
+    #pinInput { width: 100%; padding: 12px; font-size: 1.2rem; text-align: center; letter-spacing: 4px; border: 1.5px solid #cbd5e1; border-radius: 8px; margin: 14px 0; }
+    #unlockBtn { width: 100%; padding: 12px; background: #0f5132; color: #fff; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+    #errorMsg { color: #dc2626; font-size: 0.9rem; margin-top: 10px; display: none; }
+
+    #adminContent { display: none; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .stat-card { background: #fff; padding: 16px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-left: 4px solid #0f5132; }
+    .stat-card h3 { margin: 0 0 6px; font-size: 0.85rem; color: #555; }
+    .stat-card p { margin: 0; font-size: 1.4rem; font-weight: bold; color: #0f5132; }
+    .section { background: #fff; padding: 18px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 20px; }
+    .section h2 { margin-top: 0; font-size: 1.1rem; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+    .item-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0f0f0; gap: 10px; }
+    .item-row:last-child { border-bottom: none; }
+    .btn-del { background: #dc2626; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+    .btn-lock { background: #475569; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; margin-left: 8px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>አገናኝ (Agenagn) — Admin</h1>
+    <div>
+      <a href="index.html">ወደ ዋናው ገጽ</a>
+      <button id="lockBtn" class="btn-lock" style="display:none;" onclick="lockAdmin()">ቁልፍ (Lock)</button>
+    </div>
+  </header>
+
+  <div id="lockScreen">
+    <h2>🔒 የአስተዳዳሪ መግቢያ</h2>
+    <p>ይህ ገጽ ለአስተዳዳሪው ብቻ የተቆለፈ ነው። ለመግባት የይለፍ ቁጥርዎን ያስገቡ።</p>
+    <input type="password" id="pinInput" inputmode="numeric" placeholder="••••••" />
+    <button id="unlockBtn" onclick="checkPin()">ክፈት (Unlock)</button>
+    <div id="errorMsg">❌ የተሳሳተ የይለፍ ቁጥር! እባክዎ እንደገና ይሞክሩ።</div>
+  </div>
+
+  <div id="adminContent" class="container">
+    <div class="stats">
+      <div class="stat-card">
+        <h3>ጠቅላላ የተመዘገቡ ንብረቶች</h3>
+        <p id="totalItems">0</p>
+      </div>
+      <div class="stat-card">
+        <h3>ጠቅላላ የንብረት ዋጋ (ብር)</h3>
+        <p id="totalValue">0</p>
+      </div>
+      <div class="stat-card">
+        <h3>የሚጠበቅ የ2% ኮሚሽን (ብር)</h3>
+        <p id="totalCommission">0</p>
+      </div>
+      <div class="stat-card">
+        <h3>የገዢ ጥያቄዎች ብዛት</h3>
+        <p id="totalInquiries">0</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>📩 የገዢ ጥያቄዎች (Inquiries)</h2>
+      <div id="inquiriesList">ምንም ጥያቄ የለም።</div>
+    </div>
+
+    <div class="section">
+      <h2>🏠 የተመዘገቡ ንብረቶች (Listings)</h2>
+      <div id="itemsList">ምንም የተመዘገበ ንብረት የለም።</div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PIN = "450436";
+
+    function checkPin() {
+      const entered = document.getElementById("pinInput").value.trim();
+      if (entered === ADMIN_PIN) {
+        sessionStorage.setItem("agenagn_unlocked", "true");
+        showDashboard();
+      } else {
+        document.getElementById("errorMsg").style.display = "block";
+        document.getElementById("pinInput").value = "";
+      }
+    }
+
+    document.getElementById("pinInput").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") checkPin();
+    });
+
+    function showDashboard() {
+      document.getElementById("lockScreen").style.display = "none";
+      document.getElementById("adminContent").style.display = "block";
+      document.getElementById("lockBtn").style.display = "inline-block";
+      loadData();
+    }
+
+    function lockAdmin() {
+      sessionStorage.removeItem("agenagn_unlocked");
+      location.reload();
+    }
+
+    function loadData() {
+      const items = JSON.parse(localStorage.getItem("agenagn_items") || "[]");
+      const inquiries = JSON.parse(localStorage.getItem("agenagn_inquiries") || "[]");
+
+      let totalVal = 0;
+      items.forEach(item => {
+        const num = parseFloat(String(item.price || 0).replace(/,/g, ""));
+        if (!isNaN(num)) totalVal += num;
+      });
+
+      document.getElementById("totalItems").textContent = items.length;
+      document.getElementById("totalValue").textContent = totalVal.toLocaleString();
+      document.getElementById("totalCommission").textContent = (totalVal * 0.02).toLocaleString();
+      document.getElementById("totalInquiries").textContent = inquiries.length;
+
+      const inqDiv = document.getElementById("inquiriesList");
+      if (inquiries.length === 0) {
+        inqDiv.innerHTML = "<p>ምንም የገዢ ጥያቄ የለም።</p>";
+      } else {
+        inqDiv.innerHTML = inquiries.map((inq, idx) => `
+          <div class="item-row">
+            <div>
+              <strong>${inq.buyerName || "ገዢ"}</strong> (${inq.buyerPhone || ""})<br/>
+              <small>ንብረት፦ ${inq.itemTitle || ""} | መልዕክት፦ ${inq.message || ""}</small>
+            </div>
+            <button class="btn-del" onclick="deleteInquiry(${idx})">ሰርዝ</button>
+          </div>
+        `).join("");
+      }
+
+      const itemsDiv = document.getElementById("itemsList");
+      if (items.length === 0) {
+        itemsDiv.innerHTML = "<p>ምንም የተመዘገበ ንብረት የለም።</p>";
+      } else {
+        itemsDiv.innerHTML = items.map((item, idx) => `
+          <div class="item-row">
+            <div>
+              <strong>${item.title || "ንብረት"}</strong> — ${Number(item.price || 0).toLocaleString()} ብር<br/>
+              <small>ምድብ፦ ${item.category || ""} | ሻጭ፦ ${item.sellerPhone || ""}</small>
+            </div>
+            <button class="btn-del" onclick="deleteItem(${idx})">ሰርዝ</button>
+          </div>
+        `).join("");
+      }
+    }
+
+    function deleteItem(index) {
+      const items = JSON.parse(localStorage.getItem("agenagn_items") || "[]");
+      items.splice(index, 1);
+      localStorage.setItem("agenagn_items", JSON.stringify(items));
+      loadData();
+    }
+
+    function deleteInquiry(index) {
+      const inquiries = JSON.parse(localStorage.getItem("agenagn_inquiries") || "[]");
+      inquiries.splice(index, 1);
+      localStorage.setItem("agenagn_inquiries", JSON.stringify(inquiries));
+      loadData();
+    }
+
+    if (sessionStorage.getItem("agenagn_unlocked") === "true") {
+      showDashboard();
+    }
+  </script>
+</body>
+</html>
