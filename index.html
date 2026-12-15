@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>አገናኝ (Agenagn) - የደላሎችና የንብረት ማገናኛ መድረክ</title>
+  <title>አገናኝ (Agenagn) — የገዢና የሻጭ ማገናኛ መድረክ</title>
   <style>
     :root {
       --primary: #1b4332;
@@ -36,7 +36,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
     }
 
     .header-inner {
@@ -83,7 +83,7 @@
     }
 
     .btn-primary:hover {
-      background: var(--primary);
+      background: #40916c;
     }
 
     .btn-accent {
@@ -91,16 +91,24 @@
       color: #fff;
     }
 
+    .btn-accent:hover {
+      background: #b45309;
+    }
+
     .btn-outline {
       background: transparent;
       color: #fff;
-      border: 1px solid rgba(255,255,255,0.45);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.12);
     }
 
     .container {
       max-width: 1080px;
       margin: 1.5rem auto;
-      padding: 0 1rem 3rem;
+      padding: 0 1rem;
     }
 
     .notice {
@@ -113,64 +121,131 @@
       font-size: 0.9rem;
     }
 
-    .filters {
+    .controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
+      gap: 0.75rem;
       margin-bottom: 1.5rem;
-    }
-
-    .filter-btn {
-      padding: 0.5rem 0.95rem;
-      border-radius: 999px;
-      border: 1px solid var(--border);
       background: var(--card);
-      color: var(--text);
-      cursor: pointer;
-      font-size: 0.88rem;
-      font-weight: 600;
+      padding: 1rem;
+      border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
     }
 
-    .filter-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
+    .controls input,
+    .controls select {
+      flex: 1 1 200px;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
     }
 
-    .grid-main {
+    .grid {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-    }
-
-    @media (min-width: 860px) {
-      .grid-main {
-        grid-template-columns: 360px 1fr;
-        align-items: start;
-      }
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
     }
 
     .card {
       background: var(--card);
-      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 1.2rem;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
-    .card h2 {
+    .card-body {
+      padding: 1.1rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #e6f4ea;
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+    }
+
+    .card h3 {
       font-size: 1.1rem;
-      margin-bottom: 0.9rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .price {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+    }
+
+    .desc {
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .card-footer {
+      padding: 0.85rem 1.1rem;
+      background: #fafafa;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      width: 100%;
+      max-width: 480px;
+      border-radius: 14px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      margin-bottom: 1rem;
+      font-size: 1.2rem;
       color: var(--primary);
     }
 
     .form-group {
-      margin-bottom: 0.85rem;
+      margin-bottom: 0.9rem;
     }
 
     .form-group label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       font-weight: 600;
       margin-bottom: 0.3rem;
     }
@@ -180,92 +255,25 @@
     .form-group textarea {
       width: 100%;
       padding: 0.6rem 0.75rem;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 0.92rem;
-      background: #fff;
-    }
-
-    .commission-preview {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      color: #92400e;
-      padding: 0.6rem 0.75rem;
-      border-radius: 8px;
-      font-size: 0.84rem;
-      margin-bottom: 0.9rem;
-    }
-
-    .listings {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1rem;
-    }
-
-    .listing-item {
-      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .modal-actions {
       display: flex;
-      flex-direction: column;
-      gap: 0.55rem;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      margin-top: 1rem;
     }
 
-    .listing-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    .badge {
-      background: #e6f4ea;
-      color: var(--primary);
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .price {
-      font-size: 1.08rem;
-      font-weight: 700;
-      color: var(--primary-light);
-    }
-
-    .meta {
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-
-    .empty {
+    .empty-state {
+      grid-column: 1 / -1;
       text-align: center;
-      padding: 2rem;
-      color: var(--muted);
+      padding: 3rem 1rem;
       background: var(--card);
       border-radius: 12px;
-      border: 1px dashed #cbd5e1;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 1rem;
-      right: 1rem;
-      background: #111827;
-      color: #fff;
-      padding: 0.75rem 1.1rem;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-      z-index: 50;
-    }
-
-    .toast.show {
-      opacity: 1;
+      color: var(--muted);
     }
   </style>
 </head>
@@ -274,281 +282,284 @@
     <div class="header-inner">
       <div class="brand">
         <h1>አገናኝ (Agenagn)</h1>
-        <p>መኪና • ቤት • መሬት • አጠቃላይ ንብረት — 2% የኮሚሽን ጥበቃ</p>
+        <p>የገዢና የሻጭ ማገናኛ መድረክ — ቤት፣ መኪና፣ መሬትና ልዩ ልዩ ንብረቶች</p>
       </div>
       <div class="nav-links">
-        <a href="admin.html" class="btn btn-outline">የአስተዳዳሪ ገጽ (Admin)</a>
+        <button class="btn btn-accent" id="openPostBtn">+ ንብረት መዝግብ</button>
+        <a href="admin.html" class="btn btn-outline">አስተዳዳሪ (Admin)</a>
       </div>
     </div>
   </header>
 
   <main class="container">
     <div class="notice">
-      <strong>የ2% የኮሚሽን ጥበቃ፡</strong> በመድረኩ ላይ በሚከናወኑ ግብይቶች ግልጽነትና ተአማኒነት እንዲኖር የ2% ኮሚሽን ስርዓት ተካቷል። መረጃዎች በአሁኑ ጊዜ በብራውዘር ማህደረ ትውስታ (<code>localStorage</code>) ይቀመጣሉ።
+      💡 የአገናኝ መድረክ ገዢዎችንና ሻጮችን በቀጥታ ያገናኛል። በስኬታማ ግብይት ላይ የመድረክ አገልግሎት ኮሚሽን (2%) ይተገበራል።
     </div>
 
-    <div class="filters" id="categoryFilters">
-      <button class="filter-btn active" data-category="all">ሁሉም</button>
-      <button class="filter-btn" data-category="መኪና">መኪና</button>
-      <button class="filter-btn" data-category="ቤት">ቤት</button>
-      <button class="filter-btn" data-category="መሬት">መሬት</button>
-      <button class="filter-btn" data-category="አጠቃላይ ንብረት">አጠቃላይ ንብረት</button>
-    </div>
+    <section class="controls">
+      <input type="text" id="searchInput" placeholder="በርዕስ፣ በቦታ ወይም በመግለጫ ፈልግ..." />
+      <select id="categoryFilter">
+        <option value="all">ሁሉም ምድቦች</option>
+        <option value="ቤት">ቤት</option>
+        <option value="መኪና">መኪና</option>
+        <option value="መሬት">መሬት</option>
+        <option value="ኤሌክትሮኒክስ">ኤሌክትሮኒክስ</option>
+        <option value="ሌሎች">ሌሎች</option>
+      </select>
+    </section>
 
-    <div class="grid-main">
-      <!-- ንብረት ማስመዝገቢያ ቅጽ -->
-      <section class="card">
-        <h2>አዲስ ንብረት ያስመዝግቡ</h2>
-        <form id="itemForm">
-          <div class="form-group">
-            <label for="category">ምድብ *</label>
-            <select id="category" required>
-              <option value="መኪና">መኪና</option>
-              <option value="ቤት">ቤት</option>
-              <option value="መሬት">መሬት</option>
-              <option value="አጠቃላይ ንብረት">አጠቃላይ ንብረት</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="title">የንብረቱ ርዕስ / ዝርዝር *</label>
-            <input type="text" id="title" placeholder="ለምሳሌ፡ ቶዮታ ቪትዝ 2012 ወይም ባለ 3 መኝታ ቤት" required />
-          </div>
-
-          <div class="form-group">
-            <label for="location">አካባቢ / ከተማ *</label>
-            <input type="text" id="location" placeholder="ለምሳሌ፡ ድሬዳዋ ወይም አዲስ አበባ" required />
-          </div>
-
-          <div class="form-group">
-            <label for="price">ዋጋ (ብር) *</label>
-            <input type="number" id="price" min="1" step="any" placeholder="ለምሳሌ፡ 1500000" required />
-          </div>
-
-          <div class="commission-preview" id="commissionPreview">
-            የሚጠበቅ 2% ኮሚሽን፡ <strong>0.00 ብር</strong>
-          </div>
-
-          <div class="form-group">
-            <label for="sellerName">የአስመዝጋቢ ስም / ስልክ *</label>
-            <input type="text" id="sellerName" placeholder="ለምሳሌ፡ አበበ - 0911..." required />
-          </div>
-
-          <div class="form-group">
-            <label for="notes">ተጨማሪ ማብራሪያ</label>
-            <textarea id="notes" rows="2" placeholder="ሁኔታ፣ ሰነድ፣ ወይም ልዩ መረጃ..."></textarea>
-          </div>
-
-          <button type="submit" class="btn btn-primary" style="width:100%;">ንብረት መዝግብ</button>
-        </form>
-      </section>
-
-      <!-- የተመዘገቡ ንብረቶች እና የገዢ ጥያቄ -->
-      <div>
-        <section class="listings" id="listingsContainer"></section>
-
-        <section class="card" style="margin-top: 1.5rem;">
-          <h2>የገዢ / ፈላጊ ጥያቄ ማስገቢያ</h2>
-          <form id="inquiryForm">
-            <div class="form-group">
-              <label for="inqItem">የሚፈልጉትን ንብረት ይምረጡ *</label>
-              <select id="inqItem" required></select>
-            </div>
-            <div class="form-group">
-              <label for="inqName">ስምዎ *</label>
-              <input type="text" id="inqName" placeholder="ሙሉ ስም" required />
-            </div>
-            <div class="form-group">
-              <label for="inqPhone">ስልክ ቁጥር *</label>
-              <input type="text" id="inqPhone" placeholder="09..." required />
-            </div>
-            <div class="form-group">
-              <label for="inqMessage">መልዕክት / የዋጋ ሃሳብ</label>
-              <textarea id="inqMessage" rows="2" placeholder="ስለ ንብረቱ ማብራሪያ ወይም የመገናኛ ሰዓት..."></textarea>
-            </div>
-            <button type="submit" class="btn btn-accent" style="width:100%;">ጥያቄ ላክ</button>
-          </form>
-        </section>
-      </div>
-    </div>
+    <section class="grid" id="listingsGrid">
+      <div class="empty-state">ንብረቶች በመጫን ላይ ናቸው...</div>
+    </section>
   </main>
 
-  <div class="toast" id="toast"></div>
+  <div class="modal-backdrop" id="postModal">
+    <div class="modal">
+      <h2>አዲስ ንብረት ይመዝግቡ</h2>
+      <form id="postForm">
+        <div class="form-group">
+          <label for="titleInput">የንብረቱ ርዕስ *</label>
+          <input type="text" id="titleInput" required placeholder="ለምሳሌ፡ ባለ 3 መኝታ ቤት ኪራይ" />
+        </div>
+        <div class="form-group">
+          <label for="categoryInput">ምድብ *</label>
+          <select id="categoryInput" required>
+            <option value="ቤት">ቤት</option>
+            <option value="መኪና">መኪና</option>
+            <option value="መሬት">መሬት</option>
+            <option value="ኤሌክትሮኒክስ">ኤሌክትሮኒክስ</option>
+            <option value="ሌሎች">ሌሎች</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="priceInput">ዋጋ (ብር) *</label>
+          <input type="number" id="priceInput" required min="0" step="any" placeholder="ለምሳሌ፡ 25000" />
+        </div>
+        <div class="form-group">
+          <label for="locationInput">ቦታ *</label>
+          <input type="text" id="locationInput" required placeholder="ለምሳሌ፡ ድሬዳዋ / ሸላ" />
+        </div>
+        <div class="form-group">
+          <label for="sellerInput">የሻጭ ስም ወይም ስልክ *</label>
+          <input type="text" id="sellerInput" required placeholder="ለምሳሌ፡ አቶ ከበደ - 09..." />
+        </div>
+        <div class="form-group">
+          <label for="descInput">ዝርዝር መግለጫ</label>
+          <textarea id="descInput" rows="3" placeholder="ስለ ንብረቱ ተጨማሪ መረጃ..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="closePostBtn">ሰርዝ</button>
+          <button type="submit" class="btn btn-primary" id="submitPostBtn">አስቀምጥ</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-  <script>
-    const ITEMS_KEY = "agenagn_items";
-    const INQUIRIES_KEY = "agenagn_inquiries";
+  <div class="modal-backdrop" id="inquiryModal">
+    <div class="modal">
+      <h2>ለሻጩ ጥያቄ ይላኩ</h2>
+      <form id="inquiryForm">
+        <input type="hidden" id="inquiryItemId" />
+        <input type="hidden" id="inquiryItemTitle" />
+        <p id="inquiryTargetLabel" class="meta"></p>
+        <div class="form-group">
+          <label for="buyerNameInput">የእርስዎ ስም *</label>
+          <input type="text" id="buyerNameInput" required placeholder="ሙሉ ስም" />
+        </div>
+        <div class="form-group">
+          <label for="buyerPhoneInput">ስልክ ቁጥር *</label>
+          <input type="tel" id="buyerPhoneInput" required placeholder="09..." />
+        </div>
+        <div class="form-group">
+          <label for="buyerMsgInput">መልዕክት *</label>
+          <textarea id="buyerMsgInput" rows="3" required placeholder="ንብረቱን ማየት እፈልጋለሁ..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="closeInquiryBtn">ዝጋ</button>
+          <button type="submit" class="btn btn-accent" id="submitInquiryBtn">ጥያቄ ላክ</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-    const defaultItems = [
-      {
-        id: "seed-1",
-        category: "መኪና",
-        title: "Toyota Vitz (2011) - ጥሩ ሁኔታ ላይ ያለ",
-        location: "ድሬዳዋ",
-        price: 1350000,
-        sellerName: "ማርቆስ - 0915...",
-        notes: "ኮድ 2፣ ሞተርና ጊርቦክስ በጣም ጥሩ",
-        createdAt: new Date().toISOString()
-      },
-      {
-        id: "seed-2",
-        category: "ቤት",
-        title: "G+1 መኖሪያ ቤት - 250 ካሬ",
-        location: "አዲስ አበባ (ቦሌ አካባቢ)",
-        price: 18500000,
-        sellerName: "ሰላም ሪል እስቴት",
-        notes: "ካርታ ያለው፣ ለመኖሪያ ምቹ",
-        createdAt: new Date().toISOString()
-      }
-    ];
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      push,
+      onValue
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-    let activeCategory = "all";
+    const firebaseConfig = {
+      apiKey: "AIzaSyDkq_HUCv-3-jb0kx8cWFL-YgeX512Tt4U",
+      authDomain: "agenagn-c523c.firebaseapp.com",
+      databaseURL: "https://agenagn-c523c-default-rtdb.firebaseio.com",
+      projectId: "agenagn-c523c",
+      storageBucket: "agenagn-c523c.firebasestorage.app",
+      messagingSenderId: "662123520141",
+      appId: "1:662123520141:web:40881404e40450323fc2c4",
+      measurementId: "G-VYMVX9B69Y"
+    };
 
-    function loadItems() {
-      const raw = localStorage.getItem(ITEMS_KEY);
-      if (!raw) {
-        localStorage.setItem(ITEMS_KEY, JSON.stringify(defaultItems));
-        return [...defaultItems];
-      }
-      try {
-        return JSON.parse(raw);
-      } catch {
-        return [];
-      }
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const itemsRef = ref(db, "items");
+    const inquiriesRef = ref(db, "inquiries");
+
+    let allItems = [];
+
+    const listingsGrid = document.getElementById("listingsGrid");
+    const searchInput = document.getElementById("searchInput");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const postModal = document.getElementById("postModal");
+    const inquiryModal = document.getElementById("inquiryModal");
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function saveItems(items) {
-      localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
-    }
-
-    function loadInquiries() {
-      try {
-        return JSON.parse(localStorage.getItem(INQUIRIES_KEY)) || [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveInquiries(list) {
-      localStorage.setItem(INQUIRIES_KEY, JSON.stringify(list));
-    }
-
-    function formatBirr(num) {
-      return Number(num || 0).toLocaleString("en-US", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      }) + " ብር";
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2600);
-    }
-
-    function updateCommissionPreview() {
-      const price = parseFloat(document.getElementById("price").value) || 0;
-      const comm = price * 0.02;
-      document.getElementById("commissionPreview").innerHTML =
-        `የሚጠበቅ 2% ኮሚሽን፡ <strong>${formatBirr(comm)}</strong>`;
+    function formatPrice(val) {
+      const num = Number(val);
+      if (Number.isNaN(num)) return escapeHtml(val);
+      return num.toLocaleString("en-US") + " ብር";
     }
 
     function renderListings() {
-      const items = loadItems();
-      const container = document.getElementById("listingsContainer");
-      const selectEl = document.getElementById("inqItem");
+      const q = searchInput.value.trim().toLowerCase();
+      const cat = categoryFilter.value;
 
-      // ለገዢ ጥያቄ ዝርዝር ማዘጋጀት
-      selectEl.innerHTML = items.length
-        ? items.map(it => `<option value="${it.id}">[${it.category}] ${it.title} - ${formatBirr(it.price)}</option>`).join("")
-        : `<option value="">ምንም የተመዘገበ ንብረት የለም</option>`;
+      const filtered = allItems.filter((item) => {
+        const matchesCat = cat === "all" || item.category === cat;
+        const text = `${item.title || ""} ${item.location || ""} ${item.description || ""} ${item.category || ""}`.toLowerCase();
+        const matchesQuery = !q || text.includes(q);
+        return matchesCat && matchesQuery;
+      });
 
-      const filtered = activeCategory === "all"
-        ? items
-        : items.filter(it => it.category === activeCategory);
-
-      if (!filtered.length) {
-        container.innerHTML = `<div class="empty">በዚህ ምድብ (${activeCategory}) የተመዘገበ ንብረት የለም።</div>`;
+      if (filtered.length === 0) {
+        listingsGrid.innerHTML = `<div class="empty-state">ምንም የተመዘገበ ንብረት አልተገኘም።</div>`;
         return;
       }
 
-      container.innerHTML = filtered.map(it => {
-        const comm = Number(it.price) * 0.02;
-        return `
-          <article class="listing-item">
-            <div class="listing-top">
-              <span class="badge">${it.category}</span>
-              <span class="price">${formatBirr(it.price)}</span>
-            </div>
-            <h3>${it.title}</h3>
-            <div class="meta">📍 ${it.location} • 👤 ${it.sellerName}</div>
-            ${it.notes ? `<p style="font-size:0.9rem;">${it.notes}</p>` : ""}
-            <div class="meta">💼 የሚገመት 2% ኮሚሽን፡ <strong>${formatBirr(comm)}</strong></div>
-          </article>
-        `;
-      }).join("");
+      listingsGrid.innerHTML = filtered.map((item) => `
+        <article class="card">
+          <div class="card-body">
+            <span class="badge">${escapeHtml(item.category || "ንብረት")}</span>
+            <h3>${escapeHtml(item.title)}</h3>
+            <div class="price">${formatPrice(item.price)}</div>
+            <div class="meta">📍 ${escapeHtml(item.location || "ቦታ አልተጠቀሰም")} · 👤 ${escapeHtml(item.sellerName || "")}</div>
+            <p class="desc">${escapeHtml(item.description || "")}</p>
+          </div>
+          <div class="card-footer">
+            <span class="meta" style="margin:0;">የመድረክ ኮሚሽን፡ 2%</span>
+            <button
+              class="btn btn-primary inquire-btn"
+              data-id="${escapeHtml(item.id)}"
+              data-title="${escapeHtml(item.title)}"
+            >
+              ጥያቄ ላክ
+            </button>
+          </div>
+        </article>
+      `).join("");
     }
 
-    document.getElementById("price").addEventListener("input", updateCommissionPreview);
-
-    document.getElementById("categoryFilters").addEventListener("click", (e) => {
-      const btn = e.target.closest(".filter-btn");
-      if (!btn) return;
-      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      activeCategory = btn.dataset.category;
+    onValue(itemsRef, (snapshot) => {
+      const data = snapshot.val();
+      if (!data) {
+        allItems = [];
+      } else {
+        allItems = Object.entries(data)
+          .map(([id, val]) => ({ id, ...val }))
+          .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+      }
       renderListings();
+    }, (error) => {
+      console.error(error);
+      listingsGrid.innerHTML = `<div class="empty-state">ንብረቶችን መጫን አልተቻለም። እባክዎ ዳታቤዝ ቅንብርን ያረጋግጡ።</div>`;
     });
 
-    document.getElementById("itemForm").addEventListener("submit", (e) => {
+    document.getElementById("openPostBtn").addEventListener("click", () => {
+      postModal.classList.add("open");
+    });
+
+    document.getElementById("closePostBtn").addEventListener("click", () => {
+      postModal.classList.remove("open");
+    });
+
+    document.getElementById("postForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const items = loadItems();
+      const submitBtn = document.getElementById("submitPostBtn");
+      submitBtn.disabled = true;
+
       const newItem = {
-        id: "item-" + Date.now(),
-        category: document.getElementById("category").value,
-        title: document.getElementById("title").value.trim(),
-        location: document.getElementById("location").value.trim(),
-        price: parseFloat(document.getElementById("price").value),
-        sellerName: document.getElementById("sellerName").value.trim(),
-        notes: document.getElementById("notes").value.trim(),
+        title: document.getElementById("titleInput").value.trim(),
+        category: document.getElementById("categoryInput").value,
+        price: Number(document.getElementById("priceInput").value),
+        location: document.getElementById("locationInput").value.trim(),
+        sellerName: document.getElementById("sellerInput").value.trim(),
+        description: document.getElementById("descInput").value.trim(),
         createdAt: new Date().toISOString()
       };
-      items.unshift(newItem);
-      saveItems(items);
-      e.target.reset();
-      updateCommissionPreview();
-      renderListings();
-      showToast("ንብረቱ በተሳካ ሁኔታ ተመዝግቧል!");
-    });
 
-    document.getElementById("inquiryForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const items = loadItems();
-      const selectedId = document.getElementById("inqItem").value;
-      const chosen = items.find(i => i.id === selectedId);
-      if (!chosen) {
-        showToast("እባክዎ መጀመሪያ ንብረት ይምረጡ።");
-        return;
+      try {
+        await push(itemsRef, newItem);
+        document.getElementById("postForm").reset();
+        postModal.classList.remove("open");
+      } catch (err) {
+        console.error(err);
+        alert("ንብረቱን ማስቀመጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።");
+      } finally {
+        submitBtn.disabled = false;
       }
-      const inquiries = loadInquiries();
-      inquiries.unshift({
-        id: "inq-" + Date.now(),
-        itemId: chosen.id,
-        itemTitle: chosen.title,
-        itemCategory: chosen.category,
-        buyerName: document.getElementById("inqName").value.trim(),
-        buyerPhone: document.getElementById("inqPhone").value.trim(),
-        message: document.getElementById("inqMessage").value.trim(),
-        createdAt: new Date().toISOString()
-      });
-      saveInquiries(inquiries);
-      e.target.reset();
-      showToast("ጥያቄዎ ለአስተዳዳሪ ተልኳል!");
     });
 
-    updateCommissionPreview();
-    renderListings();
+    listingsGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest(".inquire-btn");
+      if (!btn) return;
+      document.getElementById("inquiryItemId").value = btn.dataset.id;
+      document.getElementById("inquiryItemTitle").value = btn.dataset.title;
+      document.getElementById("inquiryTargetLabel").textContent = "የሚጠየቅ ንብረት፡ " + btn.dataset.title;
+      inquiryModal.classList.add("open");
+    });
+
+    document.getElementById("closeInquiryBtn").addEventListener("click", () => {
+      inquiryModal.classList.remove("open");
+    });
+
+    document.getElementById("inquiryForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById("submitInquiryBtn");
+      submitBtn.disabled = true;
+
+      const newInquiry = {
+        itemId: document.getElementById("inquiryItemId").value,
+        itemTitle: document.getElementById("inquiryItemTitle").value,
+        buyerName: document.getElementById("buyerNameInput").value.trim(),
+        buyerPhone: document.getElementById("buyerPhoneInput").value.trim(),
+        message: document.getElementById("buyerMsgInput").value.trim(),
+        createdAt: new Date().toISOString()
+      };
+
+      try {
+        await push(inquiriesRef, newInquiry);
+        document.getElementById("inquiryForm").reset();
+        inquiryModal.classList.remove("open");
+        alert("ጥያቄዎ በተሳካ ሁኔታ ተልኳል!");
+      } catch (err) {
+        console.error(err);
+        alert("ጥያቄውን መላክ አልተቻለም። እባክዎ እንደገና ይሞክሩ።");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    searchInput.addEventListener("input", renderListings);
+    categoryFilter.addEventListener("change", renderListings);
   </script>
 </body>
 </html>
