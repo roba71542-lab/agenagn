@@ -38,7 +38,7 @@
     <h1>አገናኝ (Agenagn) — Admin</h1>
     <div>
       <a href="index.html">ወደ ዋናው ገጽ</a>
-      <button id="lockBtn" class="btn-lock" style="display:none;" onclick="lockAdmin()">ቁልፍ (Lock)</button>
+      <button id="lockBtn" class="btn-lock" style="display:none;">ቁልፍ (Lock)</button>
     </div>
   </header>
 
@@ -46,7 +46,7 @@
     <h2>🔒 የአስተዳዳሪ መግቢያ</h2>
     <p>ይህ ገጽ ለአስተዳዳሪው ብቻ የተቆለፈ ነው። ለመግባት የይለፍ ቁጥርዎን ያስገቡ።</p>
     <input type="password" id="pinInput" inputmode="numeric" placeholder="••••••" />
-    <button id="unlockBtn" onclick="checkPin()">ክፈት (Unlock)</button>
+    <button id="unlockBtn">ክፈት (Unlock)</button>
     <div id="errorMsg">❌ የተሳሳተ የይለፍ ቁጥር! እባክዎ እንደገና ይሞክሩ።</div>
   </div>
 
@@ -81,13 +81,50 @@
     </div>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      onValue,
+      remove
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDkq_HUCv-3-jb0kx8cWFL-YgeX512Tt4U",
+      authDomain: "agenagn-c523c.firebaseapp.com",
+      databaseURL: "https://agenagn-c523c-default-rtdb.firebaseio.com",
+      projectId: "agenagn-c523c",
+      storageBucket: "agenagn-c523c.firebasestorage.app",
+      messagingSenderId: "662123520141",
+      appId: "1:662123520141:web:40881404e40450323fc2c4",
+      measurementId: "G-VYMVX9B69Y"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const itemsRef = ref(db, "items");
+    const inquiriesRef = ref(db, "inquiries");
+
     const ADMIN_PIN = "450436";
+
+    let latestItems = [];
+    let latestInquiries = [];
+    let isUnlocked = sessionStorage.getItem("agenagn_unlocked") === "true";
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function checkPin() {
       const entered = document.getElementById("pinInput").value.trim();
       if (entered === ADMIN_PIN) {
         sessionStorage.setItem("agenagn_unlocked", "true");
+        isUnlocked = true;
         showDashboard();
       } else {
         document.getElementById("errorMsg").style.display = "block";
@@ -95,83 +132,121 @@
       }
     }
 
-    document.getElementById("pinInput").addEventListener("keypress", function(e) {
-      if (e.key === "Enter") checkPin();
-    });
+    function lockAdmin() {
+      sessionStorage.removeItem("agenagn_unlocked");
+      isUnlocked = false;
+      location.reload();
+    }
 
     function showDashboard() {
       document.getElementById("lockScreen").style.display = "none";
       document.getElementById("adminContent").style.display = "block";
       document.getElementById("lockBtn").style.display = "inline-block";
-      loadData();
+      renderDashboard();
     }
 
-    function lockAdmin() {
-      sessionStorage.removeItem("agenagn_unlocked");
-      location.reload();
-    }
-
-    function loadData() {
-      const items = JSON.parse(localStorage.getItem("agenagn_items") || "[]");
-      const inquiries = JSON.parse(localStorage.getItem("agenagn_inquiries") || "[]");
+    function renderDashboard() {
+      if (!isUnlocked) return;
 
       let totalVal = 0;
-      items.forEach(item => {
+      latestItems.forEach(item => {
         const num = parseFloat(String(item.price || 0).replace(/,/g, ""));
         if (!isNaN(num)) totalVal += num;
       });
 
-      document.getElementById("totalItems").textContent = items.length;
+      document.getElementById("totalItems").textContent = latestItems.length;
       document.getElementById("totalValue").textContent = totalVal.toLocaleString();
       document.getElementById("totalCommission").textContent = (totalVal * 0.02).toLocaleString();
-      document.getElementById("totalInquiries").textContent = inquiries.length;
+      document.getElementById("totalInquiries").textContent = latestInquiries.length;
 
       const inqDiv = document.getElementById("inquiriesList");
-      if (inquiries.length === 0) {
+      if (latestInquiries.length === 0) {
         inqDiv.innerHTML = "<p>ምንም የገዢ ጥያቄ የለም።</p>";
       } else {
-        inqDiv.innerHTML = inquiries.map((inq, idx) => `
+        inqDiv.innerHTML = latestInquiries.map(inq => `
           <div class="item-row">
             <div>
-              <strong>${inq.buyerName || "ገዢ"}</strong> (${inq.buyerPhone || ""})<br/>
-              <small>ንብረት፦ ${inq.itemTitle || ""} | መልዕክት፦ ${inq.message || ""}</small>
+              <strong>${escapeHtml(inq.buyerName || "ገዢ")}</strong> (${escapeHtml(inq.buyerPhone || "")})<br/>
+              <small>ንብረት፦ ${escapeHtml(inq.itemTitle || "")} | መልዕክት፦ ${escapeHtml(inq.message || "")}</small>
             </div>
-            <button class="btn-del" onclick="deleteInquiry(${idx})">ሰርዝ</button>
+            <button class="btn-del" data-del-type="inquiry" data-key="${escapeHtml(inq.dbKey)}">ሰርዝ</button>
           </div>
         `).join("");
       }
 
       const itemsDiv = document.getElementById("itemsList");
-      if (items.length === 0) {
+      if (latestItems.length === 0) {
         itemsDiv.innerHTML = "<p>ምንም የተመዘገበ ንብረት የለም።</p>";
       } else {
-        itemsDiv.innerHTML = items.map((item, idx) => `
-          <div class="item-row">
-            <div>
-              <strong>${item.title || "ንብረት"}</strong> — ${Number(item.price || 0).toLocaleString()} ብር<br/>
-              <small>ምድብ፦ ${item.category || ""} | ሻጭ፦ ${item.sellerPhone || ""}</small>
+        itemsDiv.innerHTML = latestItems.map(item => {
+          const sellerInfo = item.sellerName || item.sellerPhone || "";
+          return `
+            <div class="item-row">
+              <div>
+                <strong>${escapeHtml(item.title || "ንብረት")}</strong> — ${Number(item.price || 0).toLocaleString()} ብር<br/>
+                <small>ምድብ፦ ${escapeHtml(item.category || "")} | ሻጭ፦ ${escapeHtml(sellerInfo)}</small>
+              </div>
+              <button class="btn-del" data-del-type="item" data-key="${escapeHtml(item.dbKey)}">ሰርዝ</button>
             </div>
-            <button class="btn-del" onclick="deleteItem(${idx})">ሰርዝ</button>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       }
     }
 
-    function deleteItem(index) {
-      const items = JSON.parse(localStorage.getItem("agenagn_items") || "[]");
-      items.splice(index, 1);
-      localStorage.setItem("agenagn_items", JSON.stringify(items));
-      loadData();
-    }
+    onValue(itemsRef, (snapshot) => {
+      const val = snapshot.val();
+      if (!val) {
+        latestItems = [];
+      } else {
+        latestItems = Object.entries(val).map(([key, item]) => ({
+          ...item,
+          dbKey: key
+        })).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+      }
+      renderDashboard();
+    });
 
-    function deleteInquiry(index) {
-      const inquiries = JSON.parse(localStorage.getItem("agenagn_inquiries") || "[]");
-      inquiries.splice(index, 1);
-      localStorage.setItem("agenagn_inquiries", JSON.stringify(inquiries));
-      loadData();
-    }
+    onValue(inquiriesRef, (snapshot) => {
+      const val = snapshot.val();
+      if (!val) {
+        latestInquiries = [];
+      } else {
+        latestInquiries = Object.entries(val).map(([key, inq]) => ({
+          ...inq,
+          dbKey: key
+        })).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+      }
+      renderDashboard();
+    });
 
-    if (sessionStorage.getItem("agenagn_unlocked") === "true") {
+    document.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".btn-del");
+      if (!btn) return;
+      const type = btn.dataset.delType;
+      const key = btn.dataset.key;
+      if (!key) return;
+
+      btn.disabled = true;
+      try {
+        if (type === "item") {
+          await remove(ref(db, `items/${key}`));
+        } else if (type === "inquiry") {
+          await remove(ref(db, `inquiries/${key}`));
+        }
+      } catch (err) {
+        console.error(err);
+        alert("መሰረዝ አልተቻለም። እባክዎ እንደገና ይሞክሩ።");
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("unlockBtn").addEventListener("click", checkPin);
+    document.getElementById("lockBtn").addEventListener("click", lockAdmin);
+    document.getElementById("pinInput").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") checkPin();
+    });
+
+    if (isUnlocked) {
       showDashboard();
     }
   </script>
